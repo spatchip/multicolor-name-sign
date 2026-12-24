@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multicolor-name-sign"
+version = "1.0.0"
+description = "Config-driven multi-colour 3D name sign and door hanger generator for Bambu Lab AMS printers."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "shapely",
+    "manifold3d",
+    "trimesh",
+    "networkx",
+    "lxml",
+    "contourpy",
+    "pillow",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+signkit-build = "signkit.sign:main"
+signkit-fonts = "signkit.font_preview:main"
+signkit-trace = "signkit.trace_art:main"
+signkit-inspect = "signkit.loader3mf:main"
+
+[tool.setuptools.packages.find]
+include = ["signkit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,9 @@
+numpy
+shapely
+manifold3d
+trimesh
+networkx
+lxml
+contourpy
+pillow
+matplotlib

@@ -1,0 +1,20 @@
+{
+  "_note": "Sample charm art in assets/art/ is AI-generated; fonts are SIL OFL 1.1 (see NOTICE.md).",
+  "name": "Ava",
+  "font": "GreatVibes-Regular.ttf",
+  "name_width": 140,
+  "boldness": 1.0,
+  "colours": {
+    "base": "#E8B6D0",
+    "accent": "#F4B6C8"
+  },
+  "charms": [
+    {
+      "art": "ballerina.png",
+      "width": 55,
+      "x": -55,
+      "from": "top"
+    }
+  ],
+  "out": "Ava_Sign.3mf"
+}

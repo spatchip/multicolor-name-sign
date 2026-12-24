@@ -1,0 +1,25 @@
+{
+  "_note": "Sample charm art in assets/art/ is AI-generated; fonts are SIL OFL 1.1 (see NOTICE.md).",
+  "name": "Emma",
+  "font": "Pacifico-Regular.ttf",
+  "name_width": 150,
+  "colours": {
+    "base": "#9FC5E8",
+    "accent": "#F4B6C8"
+  },
+  "charms": [
+    {
+      "art": "journal2.png",
+      "width": 62,
+      "x": -60,
+      "from": "top"
+    },
+    {
+      "art": "pen2.png",
+      "width": 42,
+      "x": 56,
+      "from": "bottom"
+    }
+  ],
+  "out": "Emma_Sign.3mf"
+}

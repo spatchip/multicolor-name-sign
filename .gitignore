@@ -1,0 +1,22 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Generated sign artifacts
+part_*.stl
+*.3mf
+*_preview.png
+font_options*.png
+
+# Keep committed documentation previews
+!docs/*_preview.png
