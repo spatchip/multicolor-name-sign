@@ -42,7 +42,14 @@ Clone or install this repository into your agent's skills directory:
   ```bash
   git clone https://github.com/spatchip/multicolor-name-sign.git ~/.claude/skills/multicolor-name-sign
   ```
-- **Project-local (Antigravity / Codex / Copilot / Open Agent Skills):**
+- **Copilot CLI:**
+  ```bash
+  # User-level:
+  git clone https://github.com/spatchip/multicolor-name-sign.git ~/.copilot/skills/multicolor-name-sign
+  # Or project-local:
+  git clone https://github.com/spatchip/multicolor-name-sign.git .github/skills/multicolor-name-sign
+  ```
+- **Project-local (Antigravity / Codex / Open Agent Skills):**
   ```bash
   git clone https://github.com/spatchip/multicolor-name-sign.git .agents/skills/multicolor-name-sign
   ```
@@ -51,7 +58,7 @@ Clone or install this repository into your agent's skills directory:
   npx skills add spatchip/multicolor-name-sign
   ```
 
-Then install the Python dependencies:
+Then install the Python dependencies (Python 3.10+):
 ```bash
 python3 -m pip install -r requirements.txt
 ```

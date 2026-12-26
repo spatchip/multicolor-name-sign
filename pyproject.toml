@@ -8,17 +8,17 @@ version = "1.0.0"
 description = "Config-driven multi-colour 3D name sign and door hanger generator for Bambu Lab AMS printers."
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
-    "numpy",
-    "shapely",
-    "manifold3d",
-    "trimesh",
-    "networkx",
-    "lxml",
-    "contourpy",
-    "pillow",
-    "matplotlib",
+    "numpy>=1.26",
+    "shapely>=2.0",
+    "manifold3d>=3.0",
+    "trimesh>=4.0",
+    "networkx>=3.0",
+    "lxml>=5.0",
+    "contourpy>=1.2",
+    "pillow>=10.0",
+    "matplotlib>=3.8",
 ]
 
 [project.optional-dependencies]
@@ -34,4 +34,5 @@ signkit-inspect = "signkit.loader3mf:main"
 include = ["signkit*"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]

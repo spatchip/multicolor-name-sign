@@ -55,14 +55,18 @@ available, plus bundled SIL OFL fonts `Pacifico-Regular.ttf` and
 ### 2. Source or generate charm art
 Each corner charm needs flat, 4-colour sticker art on a plain flat grey
 background (no gradients, no shadows, no text, no loose sparkles):
-- **Palette:** black `(8,8,8)`, white `(250,250,250)`, base blue `(111,175,222)`,
-  accent pink `(240,140,180)`.
+- **Tracing palette (mask keys, not final print colours):** black `(8,8,8)`,
+  white `(250,250,250)`, base blue `(111,175,222)`, accent pink
+  `(240,140,180)`. `trace_art.py` uses these fixed RGB values only to segment
+  the image into the four `base`/`white`/`black`/`accent` layers; your user's
+  actual filament colours are mapped separately in `config.json` via `colours`
+  (and unused slots can be merged with charm `remap` or `drop_black`).
 - Generate **one icon per image** (e.g., top-left and bottom-right charms) and
   pass the user's reference photo or earlier charm as `input_images` for style
   consistency.
 - If no image-generation tool is available, ask the user for flat sticker-style
   PNGs or a reference image to trace.
-- Save to `art/<theme>_<n>.png`. Record in project notes that AI-generated art
+- Save to `art/<theme>_<n>.png`. Record in `NOTES.md` that AI-generated art
   was used.
 
 ### 3. Create a working config
@@ -85,15 +89,23 @@ python3 <skill>/signkit/sign.py config.json --slice
 Outputs (`part_*.stl`, `<out>.3mf`, `<out>_preview.png`) are written next to the
 config file (or pass `--out-dir <dir>`).
 
+**Bambu Studio CLI (`--slice`):** `sign.py` automatically searches macOS
+(`/Applications/BambuStudio.app/Contents/MacOS/BambuStudio`), Windows
+(`C:\Program Files\Bambu Studio\bambu-studio.exe`), `PATH`, or the
+`BAMBU_STUDIO` environment variable. If Bambu Studio is not installed, `--slice`
+prints `slice SKIPPED` and leaves the `.3mf` intact — in that case, rely on the
+geometry checks below plus visual preview inspection, and remind the user to
+verify slicing in Bambu Studio before printing.
+
 Verify the printed output on **every build**:
 - `connected pieces: 1` (never deliver a multi-piece sign).
 - `watertight=True` for every colour slot.
 - `hanger hole centre x=0.000 mm` (hanger lug must sit centred on a top crest).
 - `prime tower at (x, y)` (free bed corner, no collision).
-- `slice OK`: `filament changes` equals `active_colours - 1` in stacked mode,
-  and `conflicts False`. Note that Bambu Studio CLI does not report GUI-only
-  warnings (floating cantilevers, non-manifold edges), so rely on the script's
-  watertightness and support checks.
+- When sliced (`slice OK`): `filament changes` equals `active_colours - 1` in
+  stacked mode, and `conflicts False`. Note that Bambu Studio CLI does not
+  report GUI-only warnings (floating cantilevers, non-manifold edges), so always
+  rely on the script's watertightness and support checks too.
 
 ### 5. Inspect preview, iterate, and deliver
 - **Always open and visually inspect `<out>_preview.png`** against the user's
@@ -103,9 +115,12 @@ Verify the printed output on **every build**:
   charm `x` / `width` / `gap`) or updated art — never via ad-hoc geometry hacks.
 - Deliver the final `.3mf` to the user's Downloads folder (`Path.home() / "Downloads"`)
   with a **new versioned filename per fix** (e.g., `Maya_Sign_v2.3mf`).
-- State clearly that the 3MF was verified via preview + CLI slice (not opened in
-  the Bambu Studio GUI), list the exact AMS filament slot order, and keep a
-  brief project notes file tracking each version's changes.
+- Maintain a `NOTES.md` in the sign's working folder (next to `config.json`)
+  recording the recipient/theme, exact AMS filament slot order, AI-art
+  disclosure, and a one-line changelog per version (`v1`, `v2`, ...). Read
+  `NOTES.md` first when resuming an existing sign project.
+- State clearly in your reply whether `--slice` ran or was skipped (and that the
+  file was not opened in the Bambu Studio GUI), along with the AMS slot order.
 
 ## Rules of the Road
 
