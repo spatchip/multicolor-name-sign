@@ -27,3 +27,22 @@ jobs:
 
       - name: Run test suite
         run: pytest -v
+
+      - name: Verify wheel build and bundled assets
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m build
+          python -c "
+          import glob, zipfile
+          whl = glob.glob('dist/*.whl')[0]
+          with zipfile.ZipFile(whl) as zf:
+              names = set(zf.namelist())
+          for expected in (
+              'signkit/sign.py',
+              'signkit/_assets/fonts/Pacifico-Regular.ttf',
+              'signkit/_assets/bambu_template/Metadata/project_settings.config',
+              'signkit/_assets/art/ballerina.png',
+          ):
+              assert expected in names, f'Missing {expected} in {whl}'
+          print('Wheel verified:', whl)
+          "

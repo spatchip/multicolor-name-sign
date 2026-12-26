@@ -52,7 +52,7 @@ except ImportError:
     from build3mf import build3mf
     from trace_art import trace_art
 
-ASSETS_DIR = HERE.parent / "assets"
+ASSETS_DIR = (HERE.parent / "assets") if (HERE.parent / "assets").is_dir() else (HERE / "_assets")
 FONTS_DIR = ASSETS_DIR / "fonts"
 ART_DIR = ASSETS_DIR / "art"
 

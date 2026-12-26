@@ -1,0 +1,4 @@
+include LICENSE NOTICE.md README.md SKILL.md CHANGELOG.md requirements.txt
+recursive-include assets *
+recursive-include configs *.json
+recursive-include references *.md

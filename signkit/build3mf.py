@@ -19,7 +19,8 @@ import numpy as np
 import trimesh
 
 HERE = Path(__file__).resolve().parent
-TEMPLATE_DIR = HERE.parent / "assets" / "bambu_template"
+_ASSETS_DIR = (HERE.parent / "assets") if (HERE.parent / "assets").is_dir() else (HERE / "_assets")
+TEMPLATE_DIR = _ASSETS_DIR / "bambu_template"
 
 _XML_ATTR_ENTITIES = {'"': "&quot;", "'": "&apos;"}
 

@@ -1,5 +1,9 @@
 # multicolor-name-sign
 
+[![CI](https://github.com/spatchip/multicolor-name-sign/actions/workflows/ci.yml/badge.svg)](https://github.com/spatchip/multicolor-name-sign/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+
 An [Agent Skill](SKILL.md) and config-driven Python toolkit (`signkit`) for
 generating ready-to-slice **multi-colour 3D-printed name signs and door
 hangers** for Bambu Lab AMS printers — circular or scalloped ring + backing +

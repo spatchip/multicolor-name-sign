@@ -1,0 +1,18 @@
+name: Feature request
+description: Suggest a new sign option, printer profile, or workflow improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to design or print that isn't supported yet?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the config key, CLI option, or workflow change you have in mind.
+    validations:
+      required: true

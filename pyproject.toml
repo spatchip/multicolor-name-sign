@@ -8,7 +8,30 @@ version = "1.0.0"
 description = "Config-driven multi-colour 3D name sign and door hanger generator for Bambu Lab AMS printers."
 readme = "README.md"
 license = { file = "LICENSE" }
+authors = [{ name = "spatchip" }]
 requires-python = ">=3.10"
+keywords = [
+    "3d-printing",
+    "bambu-lab",
+    "3mf",
+    "ams",
+    "cad",
+    "manifold3d",
+    "agent-skill",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Manufacturing",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
 dependencies = [
     "numpy>=1.26",
     "shapely>=2.0",
@@ -21,8 +44,14 @@ dependencies = [
     "matplotlib>=3.8",
 ]
 
+[project.urls]
+Homepage = "https://github.com/spatchip/multicolor-name-sign"
+Repository = "https://github.com/spatchip/multicolor-name-sign"
+Issues = "https://github.com/spatchip/multicolor-name-sign/issues"
+Changelog = "https://github.com/spatchip/multicolor-name-sign/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "build>=1.0"]
 
 [project.scripts]
 signkit-build = "signkit.sign:main"
@@ -30,8 +59,20 @@ signkit-fonts = "signkit.font_preview:main"
 signkit-trace = "signkit.trace_art:main"
 signkit-inspect = "signkit.loader3mf:main"
 
-[tool.setuptools.packages.find]
-include = ["signkit*"]
+[tool.setuptools]
+packages = ["signkit", "signkit._assets"]
+
+[tool.setuptools.package-dir]
+signkit = "signkit"
+"signkit._assets" = "assets"
+
+[tool.setuptools.package-data]
+"signkit._assets" = [
+    "art/*",
+    "fonts/*",
+    "bambu_template/*",
+    "bambu_template/Metadata/*",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

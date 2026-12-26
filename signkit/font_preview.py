@@ -16,7 +16,8 @@ from matplotlib.patches import PathPatch
 from matplotlib.textpath import TextPath
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_FONTS_DIR = HERE.parent / "assets" / "fonts"
+_ASSETS_DIR = (HERE.parent / "assets") if (HERE.parent / "assets").is_dir() else (HERE / "_assets")
+DEFAULT_FONTS_DIR = _ASSETS_DIR / "fonts"
 
 _MACOS_PATTERNS = (
     "Snell Roundhand*",

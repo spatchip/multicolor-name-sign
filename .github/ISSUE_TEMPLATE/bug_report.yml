@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a geometry, 3MF export, tracing, or slicer issue
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce / Config JSON
+      description: Paste the minimal config JSON and command you ran.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Console output
+      description: Paste the output from signkit/sign.py (including connected pieces, watertightness, and slice check if run).
+      render: text
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "e.g., macOS 15, Python 3.12, Bambu Studio 2.x"
+    validations:
+      required: true
