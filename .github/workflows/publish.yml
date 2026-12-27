@@ -1,15 +1,10 @@
 name: Publish to PyPI
 
-# Trigger manually once PyPI Trusted Publishing is registered at:
-# https://pypi.org/manage/account/publishing/
-#   Project: multicolor-name-sign
-#   Owner: spatchip | Repo: multicolor-name-sign
-#   Workflow: publish.yml | Environment: pypi
-# After setup, you can also uncomment the `release:` trigger below.
+# Publishes to PyPI via Trusted Publishing on new GitHub Releases or manual dispatch.
 on:
   workflow_dispatch:
-  # release:
-  #   types: [published]
+  release:
+    types: [published]
 
 jobs:
   build:

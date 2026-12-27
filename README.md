@@ -1,6 +1,7 @@
 # multicolor-name-sign
 
 [![CI](https://github.com/spatchip/multicolor-name-sign/actions/workflows/ci.yml/badge.svg)](https://github.com/spatchip/multicolor-name-sign/actions/workflows/ci.yml)
+[![PyPI version](https://img.shields.io/pypi/v/multicolor-name-sign.svg)](https://pypi.org/project/multicolor-name-sign/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
@@ -68,6 +69,23 @@ python3 -m pip install -r requirements.txt
 ```
 
 ## Standalone CLI Quick Start
+
+Install from PyPI (Python 3.10+):
+
+```bash
+python3 -m pip install multicolor-name-sign
+
+# Preview a name across bundled + system script fonts
+signkit-fonts "Emma" font_options.png
+
+# Build a 4-colour Bambu Studio 3MF + preview (add --slice to verify with Bambu Studio CLI)
+signkit-build config.json --out-dir ./out --slice
+
+# Inspect parts, world bounding boxes, and extruder slots in any 3MF
+signkit-inspect ./out/Emma_Sign.3mf
+```
+
+Or run directly from a git clone:
 
 ```bash
 # 1. Install dependencies (Windows: py -3 -m pip install -r requirements.txt)
