@@ -32,6 +32,12 @@ Hard-won pitfalls from real multi-colour prints and Bambu Studio CLI runs.
 - **Tracing user logos:** Upscale small raster logos 5× first, then map dark
   pixels to black `(8, 8, 8)`, light/red accents to white `(250, 250, 250)`,
   interior background disc to `(111, 175, 222)`, and exterior to grey `187`.
+- **Dangling charms with open holes (scissors, clefs, handles):** Default
+  `trace_art()` fills interior cutouts into a solid sticker backing. Pass
+  `preserve_holes_min_mm2=3.5` (or `--preserve-holes 3.5` via CLI) so genuine
+  cutouts stay open while tiny speckles are still removed.
+- **Sandboxed Matplotlib cache warnings:** `signkit` now automatically sets a
+  writable temporary `MPLCONFIGDIR` when `~/.matplotlib` is read-only.
 
 ## Geometry, Readability & Filament Strategy
 

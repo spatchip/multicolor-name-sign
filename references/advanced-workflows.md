@@ -70,23 +70,44 @@ Key rules when modifying a downloaded 3MF archive:
 - **Different source printer (P1S, X1C, etc.):** Re-slice with A1 settings and
   keep the user's original downloaded file untouched.
 
-## 3. Custom (Non-Ring) Stacked Layouts
+## 3. Custom (Non-Ring) Plaques, Hanging Charms & Multi-Plate Builds
 
-For star, plaque, crest, or bespoke outlines, compose a standalone script using
-`shapely`, `manifold3d`, `signkit.trace_art.trace_art`, and
-`signkit.build3mf.build3mf`:
+For baroque cartouches, plaques with dangling charms, stars, crests, or
+multi-plate 5+ colour layouts, compose a short script using the reusable helpers
+in **`signkit.custom`** alongside `signkit.trace_art.trace_art`:
 
-1. **Strict band nesting:** Every upper band's 2D footprint must lie completely
-   inside the band below it (e.g., `black 0–2.0 mm` -> `pink 2.0–2.8 mm` ->
-   `white 2.8–3.8 mm` -> `red 3.8–4.2 mm`).
-2. **Layered outlines:** Build visible stepped borders by buffering outward from
-   the top shape (e.g., `name` -> `+1.7 mm` mid band -> `+3.3 mm` base band)
-   while keeping letter counters open (`shape.buffer(d).difference(counters.buffer(-d))`).
-3. **High-contrast accent pads:** Place dark red or saturated accent details on
-   a white under-band so colours stay bright rather than darkening over black.
-4. **Fix touching-vertex non-manifold edges:** Apply
-   `geom.buffer(0.03).buffer(-0.03)` to 2D polygons before `Manifold.extrude`,
-   and union all solids per colour with `Manifold.batch_boolean(..., OpType.Add)`.
-5. **Prime tower clearance:** On a 256 mm Bambu A1 bed, pick the first free
-   corner that does not intersect the sign + 3 mm margin for the ~74 × 31 mm
-   prime tower: `(6, 6)`, `(6, 219)`, `(176, 6)`, or `(176, 219)`.
+- **`text_polygon` / `curved_text`**: non-zero-winding text rendering (safe for
+  overlapping cursive joins and arched banners).
+- **`attach_eyelets(piece, top_x=..., bot_x=..., r_out=3.3, r_in=1.5)`**:
+  attaches uniform, durable base-colour jump-ring eyelets (`wall >= 1.8 mm`,
+  `3.0 mm` hole for standard 8–10 mm jump rings). Always omit eyelets from AI
+  charm prompts and add them parametrically afterwards.
+- **`add_outline(sil, width_mm=0.85)`**: wraps a parametric silhouette (e.g., a
+  key or logo) with a crisp continuous black outline so it matches traced
+  sticker charms visually.
+- **`trace_art(..., preserve_holes_min_mm2=3.5)`**: preserves real open cutouts
+  (scissor finger loops, treble clef loops, handles) on dangling charms while
+  filtering out tiny pinholes.
+- **`pack_row` & `find_prime_tower`**: packs multi-piece plates cleanly on a
+  256 mm Bambu A1 bed with guaranteed clearance for the 74 × 31 mm prime tower.
+- **`stack_and_export_plate(placed, slot_specs, out_3mf, ...)`**:
+  1. Computes top-down cumulative footprints (`upper ⊆ lower`) automatically.
+  2. Runs the mandatory overhang support assertion (`unsupported.area <= 0.5 mm^2`).
+  3. Applies `.buffer(0.025).buffer(-0.025)` cleanup before `Manifold.extrude`,
+     checks `watertight=True`, and exports per-colour STLs + Bambu Studio 3MF.
+  4. Automatically disables the prime tower (`enable_prime_tower="0"`) on
+     1-colour (0-swap) standalone plates.
+- **`render_plate_preview` & `render_colourways_grid`**: render 2D build-plate
+  layouts and side-by-side multi-colourway comparisons in ~2 seconds before
+  running 3D extrusion and slicing.
+
+### Multi-Plate Minimal-Swap Pattern
+When a design uses 5+ filaments or only a few charms need an accent colour:
+1. Keep the large main plaque + matching charms on **Plate 1** in 3 colours
+   (e.g., Base + White + Black = **only 2 swaps**).
+2. Keep shared colours (**White**, **Black**) in fixed AMS slots (`Slot 2`,
+   `Slot 3`) across plates so the user only swaps **Slot 1** between plates.
+3. Put standalone single-colour charms on their own **0-swap plate** (prime
+   tower disabled automatically by `build3mf` when `len(parts) == 1`).
+4. When stacking light/metallic top layers (Gold, Yellow, pastel) over Black,
+   use `0.6–0.8 mm` (3–4 layers) for full opacity.

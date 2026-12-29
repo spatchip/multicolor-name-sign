@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-29
+
+### Added
+- **`signkit.custom` module** with reusable primitives for custom (non-ring)
+  plaques, hanging charms, and multi-plate AMS builds: `text_polygon`,
+  `curved_text`, `make_eyelet`, `attach_eyelets`, `add_outline`, `pack_row`,
+  `find_prime_tower`, `stack_and_export_plate` (with automatic overhang support
+  assertions & watertight checks), `render_plate_preview`, and
+  `render_colourways_grid`.
+- **Open-cutout preservation in `signkit/trace_art.py`**: optional
+  `preserve_holes_min_mm2` and `smooth_px` arguments (plus `--preserve-holes` /
+  `--smooth-px` CLI flags and charm config keys) for dangling charms such as
+  scissors, treble clefs, and handles.
+- **Fast 2D iteration (`--preview-only`)** in `signkit/sign.py` to render
+  coloured previews without waiting on 3D extrusion or 3MF export.
+- **Automatic prime-tower disable for single-colour plates** in
+  `signkit/build3mf.py` (`enable_prime_tower="0"` when `len(parts) == 1`, with
+  optional explicit override).
+- **Writable `MPLCONFIGDIR` fallback** (`ensure_writable_mplconfigdir`) in
+  `signkit/sign.py`, `signkit/font_preview.py`, and `signkit/custom.py` for
+  sandboxed/restricted environments.
+
+### Changed
+- Updated `SKILL.md`, `references/config-reference.md`,
+  `references/advanced-workflows.md`, and `references/troubleshooting.md` with
+  hybrid AI + parametric charm guidance, multi-plate minimal-swap patterns,
+  outline consistency checks, light-over-dark band opacity recommendations
+  (`0.6–0.8 mm`), and sandbox-safe delivery fallback.
+
 ## [1.0.0] - 2026-12-25
 
 ### Added

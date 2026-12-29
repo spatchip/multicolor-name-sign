@@ -15,9 +15,18 @@ import zipfile
 from pathlib import Path
 
 import trimesh
-from PIL import Image
+from PIL import Image, ImageDraw
+from shapely.geometry import Point
 
 from signkit.build3mf import build3mf
+from signkit.custom import (
+    add_outline,
+    attach_eyelets,
+    pack_row,
+    render_colourways_grid,
+    render_plate_preview,
+    stack_and_export_plate,
+)
 from signkit.font_preview import render_font_preview
 from signkit.loader3mf import load_meshes
 from signkit.sign import build_sign
@@ -178,6 +187,102 @@ class SignkitTests(unittest.TestCase):
                 title="A & B",
             )
             self._assert_valid_3mf(out_3mf, expected_slots=1)
+            with zipfile.ZipFile(out_3mf, "r") as zf:
+                ps = json.loads(zf.read("Metadata/project_settings.config").decode("utf-8"))
+                self.assertEqual(ps["enable_prime_tower"], "0")
+
+            dual_3mf = build3mf(
+                [("Slot 1", stl_path, "#123456"), ("Slot 2", stl_path, "#FFFFFF")],
+                tmp_path / "dual.3mf",
+                title="Dual",
+            )
+            with zipfile.ZipFile(dual_3mf, "r") as zf:
+                ps2 = json.loads(zf.read("Metadata/project_settings.config").decode("utf-8"))
+                self.assertEqual(ps2["enable_prime_tower"], "1")
+
+    def test_trace_art_preserve_holes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            donut_path = Path(tmp) / "donut.png"
+            im = Image.new("RGB", (512, 512), (187, 187, 187))
+            draw = ImageDraw.Draw(im)
+            # Outer black ring + sky-blue body + large grey cutout hole in the middle
+            draw.ellipse((76, 76, 436, 436), fill=(8, 8, 8))
+            draw.ellipse((104, 104, 408, 408), fill=(111, 175, 222))
+            draw.ellipse((176, 176, 336, 336), fill=(8, 8, 8))
+            draw.ellipse((200, 200, 312, 312), fill=(187, 187, 187))
+            im.save(donut_path)
+
+            filled = trace_art(donut_path, width_mm=40.0)
+            self.assertEqual(len(filled["sil"].interiors), 0)
+
+            open_cutout = trace_art(donut_path, width_mm=40.0, preserve_holes_min_mm2=3.0)
+            self.assertEqual(len(open_cutout["sil"].interiors), 1)
+            self.assertLess(open_cutout["sil"].area, filled["sil"].area)
+
+    def test_preview_only_skips_3mf(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            cfg_path = CONFIGS_DIR / "example_ava.json"
+            config = json.loads(cfg_path.read_text(encoding="utf-8"))
+            res = build_sign(
+                config,
+                config_dir=cfg_path.parent,
+                out_dir=tmp_path,
+                preview_only=True,
+            )
+            self.assertIsNotNone(res.preview_png)
+            self.assertTrue(res.preview_png.is_file())
+            self.assertFalse(res.out_3mf.exists())
+            self.assertEqual(res.stl_paths, {})
+
+    def test_custom_primitives_and_multiplate_export(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            disc = Point(0, 0).buffer(14.0, resolution=48)
+            charm1 = attach_eyelets(add_outline(disc, width_mm=1.0, name="badge_a"), top_x=0.0)
+            charm2 = attach_eyelets(add_outline(disc, width_mm=1.0, name="badge_b"), top_x=0.0)
+            self.assertIn("top_eye", charm1)
+            self.assertGreater(charm1["black"].area, 20.0)
+            self.assertGreater(charm1["base"].area, 100.0)
+
+            placed = pack_row([charm1, charm2], y_center=0.0, gap=10.0)
+            res = stack_and_export_plate(
+                placed,
+                slot_specs=[
+                    ("base", "1_Pink", "#F4B6C8", 0.0, 2.0),
+                    ("black", "2_Black", "#181818", 2.0, 2.6),
+                ],
+                out_3mf=tmp_path / "custom_dual.3mf",
+                title="Custom Dual",
+                stl_prefix="dual",
+            )
+            self.assertTrue(all(res.watertight.values()))
+            self.assertIsNotNone(res.prime_tower)
+            self._assert_valid_3mf(res.out_3mf, expected_slots=2)
+
+            # Standalone 1-colour plate should disable prime tower automatically
+            solo_res = stack_and_export_plate(
+                [placed[0]],
+                slot_specs=[("base", "1_Pink", "#F4B6C8", 0.0, 2.4)],
+                out_3mf=tmp_path / "custom_solo.3mf",
+                title="Custom Solo",
+                stl_prefix="solo",
+            )
+            self.assertTrue(all(solo_res.watertight.values()))
+            self.assertIsNone(solo_res.prime_tower)
+            self._assert_valid_3mf(solo_res.out_3mf, expected_slots=1)
+
+            plate_png = render_plate_preview(placed, tmp_path / "plate.png", tower=res.prime_tower)
+            self.assertTrue(plate_png.is_file())
+            grid_png = render_colourways_grid(
+                placed,
+                [
+                    ("Pink", {"base": "#F4B6C8", "black": "#181818"}),
+                    ("Purple", {"base": "#C7B2E3", "black": "#181818"}),
+                ],
+                tmp_path / "grid.png",
+            )
+            self.assertTrue(grid_png.is_file())
 
     def test_trace_art_and_whiten_black(self) -> None:
         traced = trace_art(ART_DIR / "ballerina.png", width_mm=55.0)

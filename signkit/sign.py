@@ -31,6 +31,21 @@ from typing import Any
 
 warnings.filterwarnings("ignore")
 
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+try:
+    from signkit.build3mf import build3mf
+    from signkit.custom import ensure_writable_mplconfigdir
+    from signkit.trace_art import trace_art
+except ImportError:
+    from build3mf import build3mf
+    from custom import ensure_writable_mplconfigdir
+    from trace_art import trace_art
+
+ensure_writable_mplconfigdir()
+
 import manifold3d as m3
 import numpy as np
 import trimesh
@@ -40,17 +55,6 @@ from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import nearest_points, unary_union
-
-HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
-
-try:
-    from signkit.build3mf import build3mf
-    from signkit.trace_art import trace_art
-except ImportError:
-    from build3mf import build3mf
-    from trace_art import trace_art
 
 ASSETS_DIR = (HERE.parent / "assets") if (HERE.parent / "assets").is_dir() else (HERE / "_assets")
 FONTS_DIR = ASSETS_DIR / "fonts"
@@ -290,8 +294,13 @@ def build_sign(
     config_dir: Path,
     out_dir: Path | None = None,
     render_preview: bool = True,
+    preview_only: bool = False,
 ) -> BuildResult:
-    """Generate STL parts, a multi-colour Bambu Studio 3MF, and an optional preview PNG."""
+    """Generate STL parts, a multi-colour Bambu Studio 3MF, and an optional preview PNG.
+
+    When ``preview_only=True``, skips 3D extrusion and 3MF export to render the coloured
+    2D preview PNG quickly for font/layout/colourway iteration.
+    """
     if "name" not in config or not str(config["name"]).strip():
         raise ValueError("Config must include a non-empty 'name' field.")
 
@@ -433,6 +442,8 @@ def build_sign(
             float(charm_cfg["width"]),
             remap=charm_cfg.get("remap"),
             whiten_black=int(charm_cfg.get("whiten_black", 0)),
+            preserve_holes_min_mm2=charm_cfg.get("preserve_holes_min_mm2"),
+            smooth_px=charm_cfg.get("smooth_px"),
         )
         if charm_cfg.get("mirror"):
             traced = {
@@ -476,10 +487,32 @@ def build_sign(
     connected_pieces = len(_polygons(whole))
     print(f"connected pieces: {connected_pieces}")
 
-    # ---- 5. Build 3D colour bands ----
+    # ---- 5. Build 3D colour bands (or return early in preview-only mode) ----
     name_vis = name_geom.difference(charms_union)
     base_ring = ring.difference(charms_union)
     base_back = backing.difference(charms_union).difference(base_ring)
+
+    if preview_only:
+        preview_name = re.sub(r"\.3mf$", "", out_name, flags=re.IGNORECASE) + "_preview.png"
+        preview_path = _render_preview(
+            output_dir / preview_name,
+            base_ring,
+            base_back,
+            name_vis,
+            placed_charms,
+            colours,
+            name_black,
+        )
+        print(f"preview-only {preview_path} (skipped 3D extrusion and 3MF export)")
+        return BuildResult(
+            out_3mf=out_3mf,
+            preview_png=preview_path,
+            stl_paths={},
+            connected_pieces=connected_pieces,
+            watertight={},
+            prime_tower=(6.0, 6.0),
+            hanger_hole_x=hanger_hole_x,
+        )
 
     bands = {"white": 0.6, "black": 0.4, "accent": 0.4, **config.get("bands", {})}
     parts_solids: dict[str, list[m3.Manifold]] = {
@@ -639,6 +672,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Skip rendering the top-down preview PNG",
     )
+    parser.add_argument(
+        "--preview-only",
+        action="store_true",
+        help="Render the 2D coloured preview PNG only (skip 3D extrusion, STLs, and 3MF)",
+    )
     args = parser.parse_args(argv)
 
     cfg_path = Path(args.config).resolve()
@@ -653,9 +691,10 @@ def main(argv: list[str] | None = None) -> int:
         config_dir=cfg_path.parent,
         out_dir=args.out_dir,
         render_preview=not args.no_preview,
+        preview_only=args.preview_only,
     )
 
-    if args.slice:
+    if args.slice and not args.preview_only:
         slice_check(result.out_3mf)
 
     return 0

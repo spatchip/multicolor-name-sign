@@ -29,7 +29,7 @@
 | `h_ring` | float | `3.0` | Base layer / ring height in mm (0.2 mm multiples recommended). |
 | `h_backing` | float | `2.0` | Backing height in mm (`flush` mode only). |
 | `h_art` | float | `0.8` | Raised charm height above ring in mm (`flush` mode only). |
-| `bands` | object | `{"white":0.6,"black":0.4,"accent":0.4}` | Height (mm) of each upper colour band in `stacked` mode. |
+| `bands` | object | `{"white":0.6,"black":0.4,"accent":0.4}` | Height (mm) of each upper colour band in `stacked` mode. Use `0.6–0.8` for light or metallic `accent` (Gold/Yellow/pastel) stacked over `black` to prevent dark bleed-through. |
 | `colours` | object | `{"base":"#9FC5E8","white":"#FFFFFF","black":"#111111","accent":"#F4B6C8"}` | Hex preview & AMS slot colours. |
 | `name_black` | bool | `false` | Prints the name in the black band over a white floor (stacked mode). Ideal with a light base colour so black lettering and charm outlines stay legible. |
 | `drop_black` | bool | `false` | Removes the black band in stacked mode; accent sits directly on the white band. |
@@ -61,6 +61,8 @@
 | `mirror` | bool | `false` | Horizontally flip the charm before placement. |
 | `remap` | object | `{}` | Remap traced palette layers (e.g., `{"accent": "base"}` merges pink into the base colour for a 3-colour sign). Empty slots are omitted automatically. |
 | `whiten_black` | int | `0` | Erosion kernel size (e.g., `21`) that turns interiors of large black shapes white while keeping outlines, creating colour-it-yourself regions for markers. |
+| `preserve_holes_min_mm2` | float \| null | `null` | When set (e.g., `3.5`), preserves open interior cutouts >= this area (mm^2) in the traced silhouette (ideal for scissors finger loops, treble clefs, handles) instead of filling into a solid sticker backing. |
+| `smooth_px` | float \| null | `null` | Overrides morphological silhouette smoothing radius in pixels (`22.0` default for solid charms; `2.5` default when `preserve_holes_min_mm2` is set). |
 
 ## Stacked Mode vs. Flush Mode
 

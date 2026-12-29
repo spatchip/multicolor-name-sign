@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "multicolor-name-sign"
-version = "1.0.0"
+version = "1.1.0"
 description = "Config-driven multi-colour 3D name sign and door hanger generator for Bambu Lab AMS printers."
 readme = "README.md"
 license = { file = "LICENSE" }

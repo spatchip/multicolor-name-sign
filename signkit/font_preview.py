@@ -5,7 +5,19 @@ from __future__ import annotations
 
 import argparse
 import glob
+import sys
 from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+try:
+    from signkit.custom import ensure_writable_mplconfigdir
+except ImportError:
+    from custom import ensure_writable_mplconfigdir
+
+ensure_writable_mplconfigdir()
 
 import matplotlib
 
@@ -15,7 +27,6 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.patches import PathPatch
 from matplotlib.textpath import TextPath
 
-HERE = Path(__file__).resolve().parent
 _ASSETS_DIR = (HERE.parent / "assets") if (HERE.parent / "assets").is_dir() else (HERE / "_assets")
 DEFAULT_FONTS_DIR = _ASSETS_DIR / "fonts"
 

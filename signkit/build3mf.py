@@ -37,6 +37,7 @@ def build3mf(
     walls: int = 3,
     bed_center: tuple[float, float] = (128, 128),
     template_dir: str | Path | None = None,
+    enable_prime_tower: bool | None = None,
 ) -> Path:
     """Package STL meshes into a ready-to-slice multi-colour Bambu Studio 3MF.
 
@@ -48,6 +49,8 @@ def build3mf(
         walls: Number of wall loops (default 3).
         bed_center: ``(x, y)`` build-plate centre in mm (default ``(128, 128)`` for A1).
         template_dir: Optional override for the Bambu Studio template folder.
+        enable_prime_tower: Override prime tower setting. Defaults to ``False`` for
+            single-colour (1-part) plates and ``True`` for multi-colour (2+ part) plates.
 
     Returns:
         Resolved ``Path`` of the written ``.3mf`` file.
@@ -84,6 +87,8 @@ def build3mf(
     project_settings["wall_loops"] = str(walls)
     project_settings["layer_height"] = "0.2"
     project_settings["initial_layer_print_height"] = "0.2"
+    use_tower = (n > 1) if enable_prime_tower is None else bool(enable_prime_tower)
+    project_settings["enable_prime_tower"] = "1" if use_tower else "0"
 
     for axis, coord in (("x", wipe[0]), ("y", wipe[1])):
         key = f"wipe_tower_{axis}"

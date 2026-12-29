@@ -52,22 +52,34 @@ Show the preview image to the user (at least 3 fonts when system fonts are
 available, plus bundled SIL OFL fonts `Pacifico-Regular.ttf` and
 `GreatVibes-Regular.ttf`). Put the chosen filename or full path in `font`.
 
-### 2. Source or generate charm art
-Each corner charm needs flat, 4-colour sticker art on a plain flat grey
-background (no gradients, no shadows, no text, no loose sparkles):
-- **Tracing palette (mask keys, not final print colours):** black `(8,8,8)`,
-  white `(250,250,250)`, base blue `(111,175,222)`, accent pink
-  `(240,140,180)`. `trace_art.py` uses these fixed RGB values only to segment
-  the image into the four `base`/`white`/`black`/`accent` layers; your user's
-  actual filament colours are mapped separately in `config.json` via `colours`
-  (and unused slots can be merged with charm `remap` or `drop_black`).
-- Generate **one icon per image** (e.g., top-left and bottom-right charms) and
-  pass the user's reference photo or earlier charm as `input_images` for style
-  consistency.
-- If no image-generation tool is available, ask the user for flat sticker-style
-  PNGs or a reference image to trace.
-- Save to `art/<theme>_<n>.png`. Record in `NOTES.md` that AI-generated art
-  was used.
+### 2. Source or generate charm art (AI + parametric hybrid)
+Choose the right tool per charm:
+- **Organic pictorial charms** (shoes, dress forms, drama masks, paint palettes,
+  cherries, animals): generate flat, 4-colour sticker art on a plain flat grey
+  background (no gradients, no shadows, no text, no loose sparkles, **no hanging
+  loops/eyelets** — attach uniform eyelets parametrically afterwards via
+  `signkit.custom.attach_eyelets`):
+  - **Tracing palette (mask keys, not final print colours):** black `(8,8,8)`,
+    white `(250,250,250)`, base blue `(111,175,222)`, accent pink
+    `(240,140,180)`. `trace_art.py` uses these fixed RGB values only to segment
+    the image into the four `base`/`white`/`black`/`accent` layers; your user's
+    actual filament colours are mapped separately in `config.json` via `colours`
+    (and unused slots can be merged with charm `remap` or `drop_black`).
+  - Generate **one icon per image** and pass the user's reference photo or
+    earlier charm as `input_images` for style consistency.
+  - For hanging charms with open cutouts (scissor finger loops, treble clefs,
+    purse handles), pass `preserve_holes_min_mm2` (e.g., `3.5`) to `trace_art`
+    so real interior holes stay open instead of being filled into a solid
+    backing.
+  - If no image-generation tool is available (or rate-limited), ask the user
+    for flat sticker-style PNGs or build geometric silhouettes parametrically.
+  - Save to `art/<theme>_<n>.png`. Record in `NOTES.md` that AI-generated art
+    was used.
+- **Geometric, typographic, or precision charms** (plaques, origami paper
+  folds, emblems/compasses, keys, name tags): build directly as parametric
+  Shapely vectors using `signkit.custom` (`text_polygon`, `curved_text`,
+  `add_outline`, `attach_eyelets`) for sharper symmetry and guaranteed minimum
+  stroke widths.
 
 ### 3. Create a working config
 Copy `<skill>/configs/example_ava.json` (1 charm) or
@@ -82,12 +94,17 @@ Copy `<skill>/configs/example_ava.json` (1 charm) or
   See [references/config-reference.md](./references/config-reference.md) for
   every key.
 
-### 4. Build and slice-check
+### 4. Iterate fast with preview-only, then build and slice-check
 ```bash
+# Fast 2D layout/colour check (~2 s, skips 3D extrusion & 3MF):
+python3 <skill>/signkit/sign.py config.json --preview-only
+
+# Full 3D build + Bambu Studio CLI slice check:
 python3 <skill>/signkit/sign.py config.json --slice
 ```
 Outputs (`part_*.stl`, `<out>.3mf`, `<out>_preview.png`) are written next to the
-config file (or pass `--out-dir <dir>`).
+config file (or pass `--out-dir <dir>`). For multi-colourway comparisons before
+committing to 3D export, use `signkit.custom.render_colourways_grid`.
 
 **Bambu Studio CLI (`--slice`):** `sign.py` automatically searches macOS
 (`/Applications/BambuStudio.app/Contents/MacOS/BambuStudio`), Windows
@@ -111,10 +128,17 @@ Verify the printed output on **every build**:
 - **Always open and visually inspect `<out>_preview.png`** against the user's
   reference before delivering. Use a new filename per iteration so image viewers
   do not serve cached renders.
+- For multi-piece hanging signs, render **both** an *assembled hanging preview*
+  (with jump-ring drops to catch colliding charms) and a *build-plate layout
+  preview* (confirming prime-tower clearance). Check **outline consistency**
+  across all charms (e.g., use `signkit.custom.add_outline` if one parametric
+  charm looks borderless beside black-outlined charms).
 - Fix alignment or proportions via config (`name_width`, `name_dx`, `name_dy`,
   charm `x` / `width` / `gap`) or updated art — never via ad-hoc geometry hacks.
 - Deliver the final `.3mf` to the user's Downloads folder (`Path.home() / "Downloads"`)
-  with a **new versioned filename per fix** (e.g., `Maya_Sign_v2.3mf`).
+  with a **new versioned filename per fix** (e.g., `Maya_Sign_v2.3mf`). If
+  `~/Downloads` is not writable (e.g., sandboxed workspaces), keep the `.3mf`
+  in the working folder and link it directly.
 - Maintain a `NOTES.md` in the sign's working folder (next to `config.json`)
   recording the recipient/theme, exact AMS filament slot order, AI-art
   disclosure, and a one-line changelog per version (`v1`, `v2`, ...). Read
@@ -127,6 +151,16 @@ Verify the printed output on **every build**:
 - **Prefer stacked mode** (`"mode": "stacked"`): keeps filament swaps at
   `colours - 1` (~1h30–2h vs 2h30+ and 30+ swaps in `flush` mode). Only switch
   to `"mode": "flush"` if the user explicitly requests flat side-by-side art.
+- **Multi-plate minimal-swap splits (5+ colours or mixed-palette charms):**
+  When a design uses 5+ filaments or only a few small charms need an extra
+  colour, split into 2+ plates with `signkit.custom.stack_and_export_plate`:
+  keep shared colours (e.g., White & Black) in fixed AMS slots across plates so
+  the user only swaps Slot 1 between plates, keep the large main plaque on a
+  low-swap (2–3 swap) plate, and let single-colour plates automatically disable
+  the prime tower (0 swaps).
+- **Light/metallic bands over dark:** When stacking Gold, Yellow, or pastel
+  `accent` layers directly on top of `black`, use `0.6–0.8 mm` (3–4 layers) so
+  dark filament does not bleed through.
 - **Readability beats cleverness**: if a dark/high-contrast sign reads poorly,
   invert it (light base + `"name_black": true`) before redrawing art.
 - **Credit and disclose**: every AI-generated charm image must be noted in
